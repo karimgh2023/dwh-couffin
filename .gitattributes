@@ -2,3 +2,5 @@
 *.csv -text
 *.bat text eol=crlf
 *.xls binary
+*.bim text
+*.pbip text

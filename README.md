@@ -2,7 +2,7 @@
 
 What really drives food prices in Tunisia, and how much of the price does the retailer keep?
 
-This project loads prices from the Sidi Bouzid market, the religious calendar and daily weather into a PostgreSQL data warehouse, then answers these questions with Matplotlib dashboards. A *couffin* is the traditional Tunisian shopping basket.
+This project loads prices from the Sidi Bouzid market, the religious calendar and daily weather into a PostgreSQL data warehouse, then answers these questions with Matplotlib dashboards and an interactive Power BI report. A *couffin* is the traditional Tunisian shopping basket.
 
 ![Overview dashboard](docs/overview.png)
 
@@ -23,6 +23,12 @@ This project loads prices from the Sidi Bouzid market, the religious calendar an
 
 </details>
 
+## Interactive Power BI report
+
+![Power BI report: prices and margins](docs/powerbi_prices.png)
+
+Two pages with filters by year, category and product. The model keeps the constellation, and its DAX measures give the same results as the Python dashboards. To use it, load the warehouse, open `powerbi/couffin.pbip` in Power BI Desktop, click **Refresh**, and sign in with the **Database** option and the user and password from your `.env` file.
+
 ## How it works
 
 ```mermaid
@@ -33,6 +39,7 @@ flowchart LR
     D[API: Open-Meteo weather] --> E
     J[Excel: INS price index] --> E
     E[Extract] --> F[Transform<br/>pandas] --> G[Load<br/>pygramETL] --> H[(Data warehouse<br/>PostgreSQL)] --> I[Dashboards<br/>Matplotlib]
+    H --> K[Interactive report<br/>Power BI]
 ```
 
 - **Cleaning:** 9,931 raw rows become 8,628. Zeros meaning "not sold" are treated as missing, digit typos are detected against each product's usual price, and every correction is logged in `output/corrections.csv`.
@@ -132,6 +139,7 @@ data/raw/     source files (CSV, TXT, Excel)
 sql/          schema, product reference, materialized view, OLAP queries
 etl/          extract, transform, load
 dashboard/    KPI calculations and charts
+powerbi/      interactive Power BI report (project format)
 scripts/      pipeline and daily schedule (Windows)
 docs/         dashboard images shown above
 ```

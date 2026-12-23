@@ -1,0 +1,733 @@
+{
+  "compatibilityLevel": 1606,
+  "model": {
+    "annotations": [
+      {
+        "name": "__PBI_TimeIntelligenceEnabled",
+        "value": "0"
+      },
+      {
+        "name": "PBI_QueryOrder",
+        "value": "[\"Date\",\"Produit\",\"Lieu\",\"Groupe\",\"Prix\",\"Météo\",\"Indice INS\",\"Effet Ramadan\"]"
+      },
+      {
+        "name": "PBI_ProTooling",
+        "value": "[\"DevMode\"]"
+      }
+    ],
+    "culture": "fr-FR",
+    "dataAccessOptions": {
+      "legacyRedirects": true,
+      "returnErrorValuesAsNull": true
+    },
+    "defaultPowerBIDataSourceVersion": "powerBI_V3",
+    "relationships": [
+      {
+        "name": "e0e7b771-e2a4-5fea-abf2-90885e39db50",
+        "fromColumn": "date_key",
+        "fromTable": "Prix",
+        "toColumn": "date_key",
+        "toTable": "Date"
+      },
+      {
+        "name": "64762352-fe67-56e3-8c11-03006ca5b8a0",
+        "fromColumn": "product_key",
+        "fromTable": "Prix",
+        "toColumn": "product_key",
+        "toTable": "Produit"
+      },
+      {
+        "name": "c7ca1419-4f03-5cdd-93e4-c8b528537900",
+        "fromColumn": "location_key",
+        "fromTable": "Prix",
+        "toColumn": "location_key",
+        "toTable": "Lieu"
+      },
+      {
+        "name": "80f03243-e055-51db-aa28-dad0ba2c3c7d",
+        "fromColumn": "date_key",
+        "fromTable": "Météo",
+        "toColumn": "date_key",
+        "toTable": "Date"
+      },
+      {
+        "name": "83151de7-116a-5475-abf1-48699adf095f",
+        "fromColumn": "location_key",
+        "fromTable": "Météo",
+        "toColumn": "location_key",
+        "toTable": "Lieu"
+      },
+      {
+        "name": "3db5d8f7-7e87-59e5-bd68-620e3b82812e",
+        "fromColumn": "date_key",
+        "fromTable": "Indice INS",
+        "toColumn": "date_key",
+        "toTable": "Date"
+      },
+      {
+        "name": "cf82ee1f-80c3-5e98-9cec-42d75874bb0a",
+        "fromColumn": "category_key",
+        "fromTable": "Indice INS",
+        "toColumn": "category_key",
+        "toTable": "Groupe"
+      }
+    ],
+    "sourceQueryCulture": "fr-FR",
+    "tables": [
+      {
+        "name": "Date",
+        "columns": [
+          {
+            "name": "date_key",
+            "dataType": "int64",
+            "isHidden": true,
+            "lineageTag": "30d8d259-7455-4f06-a0ff-4ba303213688",
+            "sourceColumn": "date_key",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Date",
+            "annotations": [
+              {
+                "name": "UnderlyingDateTimeDataType",
+                "value": "Date"
+              }
+            ],
+            "dataType": "dateTime",
+            "formatString": "dd/mm/yyyy",
+            "lineageTag": "0c03b5f9-d6b8-406f-ad9b-83a8979df39b",
+            "sourceColumn": "full_date",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Début de mois",
+            "annotations": [
+              {
+                "name": "UnderlyingDateTimeDataType",
+                "value": "Date"
+              }
+            ],
+            "dataType": "dateTime",
+            "formatString": "mm/yyyy",
+            "lineageTag": "f72da2a2-fa33-4ea6-907f-2bcbaa8eb265",
+            "sourceColumn": "debut_mois",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Année",
+            "dataType": "int64",
+            "formatString": "0",
+            "lineageTag": "39f3ebdd-95a9-472b-b3a9-d58965071c69",
+            "sourceColumn": "year",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Trimestre",
+            "dataType": "int64",
+            "formatString": "0",
+            "lineageTag": "a0bac17e-8004-4c42-95fa-1a08d25a66cc",
+            "sourceColumn": "quarter",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "N° mois",
+            "dataType": "int64",
+            "formatString": "0",
+            "isHidden": true,
+            "lineageTag": "5be60f18-f46a-44be-8551-b470e5ce7af9",
+            "sourceColumn": "month",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Mois",
+            "dataType": "string",
+            "lineageTag": "665eda1a-0472-42cc-a49d-3fed9177f847",
+            "sortByColumn": "N° mois",
+            "sourceColumn": "mois_fr",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Saison",
+            "dataType": "string",
+            "lineageTag": "7b98446a-b054-4987-94d6-83df91162750",
+            "sourceColumn": "saison_fr",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Ramadan",
+            "dataType": "boolean",
+            "lineageTag": "e260e545-5be9-4d8a-b26a-aa0da381b093",
+            "sourceColumn": "is_ramadan",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Évènement",
+            "dataType": "string",
+            "lineageTag": "d03738a3-5f36-41ed-80e7-9fca7cc95999",
+            "sourceColumn": "event_name",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "season",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "Automatic"
+              }
+            ],
+            "dataType": "string",
+            "lineageTag": "58b90efa-47ea-452e-8374-aed9540d6cdb",
+            "sourceColumn": "season",
+            "summarizeBy": "none"
+          }
+        ],
+        "lineageTag": "eff7a4c9-a627-439c-839d-579c8cf8fe52",
+        "partitions": [
+          {
+            "name": "Date",
+            "mode": "import",
+            "source": {
+              "expression": [
+                "let",
+                "    Source = PostgreSQL.Database(\"localhost:5433\", \"couffin\", [CreateNavigationProperties = false]),",
+                "    Lignes = Source{[Schema = \"dwh\", Item = \"dim_date\"]}[Data],",
+                "    Colonnes = Table.SelectColumns(Lignes, {\"date_key\", \"full_date\", \"year\", \"quarter\", \"month\", \"season\", \"is_ramadan\", \"event_name\"}),",
+                "    DebutMois = Table.AddColumn(Colonnes, \"debut_mois\", each #date([year], [month], 1), type date),",
+                "    Mois = Table.AddColumn(DebutMois, \"mois_fr\", each {\"janv.\", \"févr.\", \"mars\", \"avr.\", \"mai\", \"juin\", \"juil.\", \"août\", \"sept.\", \"oct.\", \"nov.\", \"déc.\"}{[month] - 1}, type text),",
+                "    Saison = Table.AddColumn(Mois, \"saison_fr\", each Record.FieldOrDefault([winter = \"Hiver\", spring = \"Printemps\", summer = \"Été\", autumn = \"Automne\"], [season], [season]), type text),",
+                "    Types = Table.TransformColumnTypes(Saison, {{\"full_date\", type date}, {\"year\", Int64.Type}, {\"quarter\", Int64.Type}, {\"month\", Int64.Type}})",
+                "in",
+                "    Types"
+              ],
+              "type": "m"
+            }
+          }
+        ]
+      },
+      {
+        "name": "Produit",
+        "columns": [
+          {
+            "name": "product_key",
+            "dataType": "int64",
+            "isHidden": true,
+            "lineageTag": "7f264905-9282-4708-b751-aa25cdd71202",
+            "sourceColumn": "product_key",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Produit",
+            "dataType": "string",
+            "lineageTag": "01fb1ba2-36eb-4cce-b2cd-b0ed53affc2f",
+            "sourceColumn": "product_name",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Catégorie",
+            "dataType": "string",
+            "lineageTag": "af0b010d-0a5b-489d-b257-aef3b6d9316e",
+            "sourceColumn": "categorie_fr",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "category",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "Automatic"
+              }
+            ],
+            "dataType": "string",
+            "lineageTag": "23077b1e-dee6-4f66-aeb6-167e9971ad6c",
+            "sourceColumn": "category",
+            "summarizeBy": "none"
+          }
+        ],
+        "lineageTag": "ee046e39-74d5-43f5-9ddc-e468ba1a97da",
+        "partitions": [
+          {
+            "name": "Produit",
+            "mode": "import",
+            "source": {
+              "expression": [
+                "let",
+                "    Source = PostgreSQL.Database(\"localhost:5433\", \"couffin\", [CreateNavigationProperties = false]),",
+                "    Lignes = Source{[Schema = \"dwh\", Item = \"dim_product\"]}[Data],",
+                "    Colonnes = Table.SelectColumns(Lignes, {\"product_key\", \"product_name\", \"category\"}),",
+                "    Categorie = Table.AddColumn(Colonnes, \"categorie_fr\", each Record.FieldOrDefault([vegetable = \"Légumes\", fruit = \"Fruits\", fish = \"Poissons\", meat = \"Viandes\"], [category], [category]), type text)",
+                "in",
+                "    Categorie"
+              ],
+              "type": "m"
+            }
+          }
+        ]
+      },
+      {
+        "name": "Lieu",
+        "columns": [
+          {
+            "name": "location_key",
+            "dataType": "int64",
+            "isHidden": true,
+            "lineageTag": "e64a3cc9-25a8-4a00-b525-a4159d93d164",
+            "sourceColumn": "location_key",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Ville",
+            "dataType": "string",
+            "lineageTag": "68525b5a-e6e0-4090-9aac-d0e9180874f0",
+            "sourceColumn": "city",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Gouvernorat",
+            "dataType": "string",
+            "lineageTag": "6a0c8318-41fe-41df-bd81-ecf934b35d93",
+            "sourceColumn": "governorate",
+            "summarizeBy": "none"
+          }
+        ],
+        "lineageTag": "e079f313-34d6-4cfb-a2c2-28535ba0ad20",
+        "partitions": [
+          {
+            "name": "Lieu",
+            "mode": "import",
+            "source": {
+              "expression": [
+                "let",
+                "    Source = PostgreSQL.Database(\"localhost:5433\", \"couffin\", [CreateNavigationProperties = false]),",
+                "    Lignes = Source{[Schema = \"dwh\", Item = \"dim_location\"]}[Data],",
+                "    Colonnes = Table.SelectColumns(Lignes, {\"location_key\", \"city\", \"governorate\"})",
+                "in",
+                "    Colonnes"
+              ],
+              "type": "m"
+            }
+          }
+        ]
+      },
+      {
+        "name": "Groupe",
+        "annotations": [
+          {
+            "name": "PBI_ResultType",
+            "value": "Table"
+          }
+        ],
+        "columns": [
+          {
+            "name": "category_key",
+            "dataType": "int64",
+            "isHidden": true,
+            "lineageTag": "9c2c7fa5-b5a3-45f2-9bdf-3cfa6dab987d",
+            "sourceColumn": "category_key",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Groupe",
+            "dataType": "string",
+            "lineageTag": "d31a8c3d-a441-4eb2-bbed-4dbaa59a85d5",
+            "sourceColumn": "label_fr",
+            "summarizeBy": "none"
+          }
+        ],
+        "lineageTag": "ef6e21a2-3561-4fa7-b1bd-6841902b10f1",
+        "partitions": [
+          {
+            "name": "Groupe",
+            "mode": "import",
+            "source": {
+              "expression": [
+                "let",
+                "    Source = PostgreSQL.Database(\"localhost:5433\", \"couffin\", [CreateNavigationProperties = false]),",
+                "    Lignes = Source{[Schema = \"dwh\", Item = \"dim_category\"]}[Data],",
+                "    Colonnes = Table.SelectColumns(Lignes, {\"category_key\", \"label_fr\"})",
+                "in",
+                "    Colonnes"
+              ],
+              "type": "m"
+            }
+          }
+        ]
+      },
+      {
+        "name": "Prix",
+        "columns": [
+          {
+            "name": "date_key",
+            "dataType": "int64",
+            "isHidden": true,
+            "lineageTag": "41e8089e-628f-4175-9ec9-861d478e7663",
+            "sourceColumn": "date_key",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "product_key",
+            "dataType": "int64",
+            "isHidden": true,
+            "lineageTag": "22f3ae0c-55de-461a-b1bf-cc331bf3927d",
+            "sourceColumn": "product_key",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "location_key",
+            "dataType": "int64",
+            "isHidden": true,
+            "lineageTag": "8fbe229f-12dd-4001-aa5d-76fa35e31f69",
+            "sourceColumn": "location_key",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Tonnage (t)",
+            "dataType": "double",
+            "formatString": "0.0",
+            "isHidden": true,
+            "lineageTag": "eb161064-3cb1-48fb-b51f-4ab426fc8330",
+            "sourceColumn": "quantity_tonnes",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Prix de gros",
+            "dataType": "double",
+            "formatString": "0.00",
+            "isHidden": true,
+            "lineageTag": "ddd4f8ab-27e7-47dc-a5fd-57f597096fbb",
+            "sourceColumn": "wholesale_avg",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Prix de détail",
+            "dataType": "double",
+            "formatString": "0.00",
+            "isHidden": true,
+            "lineageTag": "c6c90b1e-2183-4bf4-b770-6799dd968010",
+            "sourceColumn": "retail_avg",
+            "summarizeBy": "none"
+          }
+        ],
+        "lineageTag": "196d0f91-ec9d-45b1-be8b-3915b756c24c",
+        "measures": [
+          {
+            "name": "Prix de détail moyen",
+            "description": "Prix non additif : résumé par une moyenne, jamais par une somme.",
+            "expression": "AVERAGE(Prix[Prix de détail])",
+            "formatString": "0.00 \"DT\"",
+            "lineageTag": "a4f43014-025e-4bb8-bc0a-f28ee2344e2a"
+          },
+          {
+            "name": "Prix de gros moyen",
+            "description": "Légumes et fruits seulement.",
+            "expression": "AVERAGE(Prix[Prix de gros])",
+            "formatString": "0.00 \"DT\"",
+            "lineageTag": "dffb7039-47d2-4e44-a5ce-225764c51e87"
+          },
+          {
+            "name": "Tonnage",
+            "description": "Mesure additive.",
+            "expression": "SUM(Prix[Tonnage (t)])",
+            "formatString": "#,0 \"t\"",
+            "lineageTag": "6d0cec8b-dcb1-4a0c-a80a-76e5287b781a"
+          },
+          {
+            "name": "Marge du détaillant",
+            "description": "Part du prix de détail gardée par le détaillant (marge brute).",
+            "expression": [
+              "VAR lignes = FILTER(Prix, NOT ISBLANK(Prix[Prix de gros]) && NOT ISBLANK(Prix[Prix de détail]))",
+              "RETURN 100 * AVERAGEX(lignes, DIVIDE(Prix[Prix de détail] - Prix[Prix de gros], Prix[Prix de détail]))"
+            ],
+            "formatString": "0 \"%\"",
+            "lineageTag": "9923589a-b0ee-47d0-a05e-91a6524ad553"
+          },
+          {
+            "name": "Volatilité",
+            "description": "Coefficient de variation du prix de détail. À lire produit par produit.",
+            "expression": "100 * DIVIDE(STDEV.S(Prix[Prix de détail]), AVERAGE(Prix[Prix de détail]))",
+            "formatString": "0 \"%\"",
+            "lineageTag": "faa7bc62-5545-4a39-9afa-3f4f02642d28"
+          },
+          {
+            "name": "Coût du couffin",
+            "description": "Panier type par semaine (hypothèse). Vide si un des 6 produits n'a pas de prix. À lire par mois.",
+            "expression": [
+              "VAR panier = DATATABLE(\"nom\", STRING, \"kg\", INTEGER,",
+              "    {{\"Poulet (PAC)\", 2}, {\"Pomme de terre\", 3}, {\"Oignon\", 2}, {\"Piment piquant\", 1}, {\"Pomme\", 1}, {\"Sardine\", 1}})",
+              "VAR lignes = ADDCOLUMNS(panier, \"cout\",",
+              "    VAR n = [nom]",
+              "    RETURN [kg] * CALCULATE([Prix de détail moyen], REMOVEFILTERS(Produit), Produit[Produit] = n))",
+              "RETURN IF(COUNTROWS(FILTER(lignes, NOT ISBLANK([cout]))) = 6, SUMX(lignes, [cout]))"
+            ],
+            "formatString": "0.00 \"DT\"",
+            "lineageTag": "da7d29e1-8ea9-4cf7-bfec-2d65e34564dd"
+          },
+          {
+            "name": "Couffin, dernier mois",
+            "description": "Coût du couffin pour le dernier mois disponible.",
+            "expression": "LASTNONBLANKVALUE('Date'[Début de mois], [Coût du couffin])",
+            "formatString": "0.00 \"DT\"",
+            "lineageTag": "2065d2e5-89f9-419b-a0e4-56df9311a09a"
+          },
+          {
+            "name": "Hausse du couffin 2020-2022",
+            "description": "Mai-octobre 2022 par rapport à mai-octobre 2020.",
+            "expression": [
+              "VAR avant = CALCULATE(AVERAGEX(VALUES('Date'[Début de mois]), [Coût du couffin]),",
+              "    REMOVEFILTERS('Date'), 'Date'[Année] = 2020, 'Date'[N° mois] >= 5, 'Date'[N° mois] <= 10)",
+              "VAR apres = CALCULATE(AVERAGEX(VALUES('Date'[Début de mois]), [Coût du couffin]),",
+              "    REMOVEFILTERS('Date'), 'Date'[Année] = 2022, 'Date'[N° mois] >= 5, 'Date'[N° mois] <= 10)",
+              "RETURN IF(NOT ISBLANK(avant), 100 * (DIVIDE(apres, avant) - 1))"
+            ],
+            "formatString": "+0 \"%\";-0 \"%\";0 \"%\"",
+            "lineageTag": "edc29909-db4b-4d78-aa68-9638bad2cdfe"
+          },
+          {
+            "name": "Hausse du prix 2020-2022",
+            "description": "Mai-octobre 2022 par rapport à mai-octobre 2020. À lire produit par produit.",
+            "expression": [
+              "VAR avant = CALCULATE([Prix de détail moyen], REMOVEFILTERS('Date'),",
+              "    'Date'[Année] = 2020, 'Date'[N° mois] >= 5, 'Date'[N° mois] <= 10)",
+              "VAR apres = CALCULATE([Prix de détail moyen], REMOVEFILTERS('Date'),",
+              "    'Date'[Année] = 2022, 'Date'[N° mois] >= 5, 'Date'[N° mois] <= 10)",
+              "RETURN IF(NOT ISBLANK(avant) && NOT ISBLANK(apres), 100 * (DIVIDE(apres, avant) - 1))"
+            ],
+            "formatString": "+0 \"%\";-0 \"%\";0 \"%\"",
+            "lineageTag": "07753b11-76b2-43d5-8869-07057ec5c749"
+          },
+          {
+            "name": "Prix de détail, légumes et fruits",
+            "description": "Limité aux relevés qui ont aussi un prix de gros, pour comparer les deux prix sur les mêmes produits.",
+            "expression": "AVERAGEX(FILTER(Prix, NOT ISBLANK(Prix[Prix de gros])), Prix[Prix de détail])",
+            "formatString": "0.00 \"DT\"",
+            "lineageTag": "02cf81a8-e883-4d9f-9d36-6cfbca38c960"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Prix",
+            "mode": "import",
+            "source": {
+              "expression": [
+                "let",
+                "    Source = PostgreSQL.Database(\"localhost:5433\", \"couffin\", [CreateNavigationProperties = false]),",
+                "    Lignes = Source{[Schema = \"dwh\", Item = \"fact_prices\"]}[Data],",
+                "    Colonnes = Table.SelectColumns(Lignes, {\"date_key\", \"product_key\", \"location_key\", \"quantity_tonnes\", \"wholesale_avg\", \"retail_avg\"}),",
+                "    Types = Table.TransformColumnTypes(Colonnes, {{\"quantity_tonnes\", type number}, {\"wholesale_avg\", type number}, {\"retail_avg\", type number}})",
+                "in",
+                "    Types"
+              ],
+              "type": "m"
+            }
+          }
+        ]
+      },
+      {
+        "name": "Météo",
+        "columns": [
+          {
+            "name": "date_key",
+            "dataType": "int64",
+            "isHidden": true,
+            "lineageTag": "4b9bd095-2815-4de3-8f5f-6d1036b28f7a",
+            "sourceColumn": "date_key",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "location_key",
+            "dataType": "int64",
+            "isHidden": true,
+            "lineageTag": "b43bb4cf-e820-4df1-afde-9470a268c704",
+            "sourceColumn": "location_key",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Température max",
+            "dataType": "double",
+            "formatString": "0.0",
+            "isHidden": true,
+            "lineageTag": "b98918b6-fe71-4c36-9468-ebda9098446f",
+            "sourceColumn": "temp_max_c",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Température moyenne jour",
+            "dataType": "double",
+            "formatString": "0.0",
+            "isHidden": true,
+            "lineageTag": "27d220ce-463a-43e2-a3e2-68e7200ae6bb",
+            "sourceColumn": "temp_mean_c",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Pluie (mm)",
+            "dataType": "double",
+            "formatString": "0.0",
+            "isHidden": true,
+            "lineageTag": "5f49bbe3-ce63-4d99-821f-df833cb854d9",
+            "sourceColumn": "precipitation_mm",
+            "summarizeBy": "none"
+          }
+        ],
+        "lineageTag": "af16ecfd-ba5e-49f7-8420-8c2a799b9643",
+        "measures": [
+          {
+            "name": "Température moyenne",
+            "description": "Mesure non additive.",
+            "expression": "AVERAGE('Météo'[Température moyenne jour])",
+            "formatString": "0.0 \"°C\"",
+            "lineageTag": "e38d8ce9-e52f-4700-b33b-1ef89b384405"
+          },
+          {
+            "name": "Pluie",
+            "description": "Mesure additive dans le temps.",
+            "expression": "SUM('Météo'[Pluie (mm)])",
+            "formatString": "#,0 \"mm\"",
+            "lineageTag": "2396c6ae-c2d3-4ac9-8940-4acfd5f3d56f"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Météo",
+            "mode": "import",
+            "source": {
+              "expression": [
+                "let",
+                "    Source = PostgreSQL.Database(\"localhost:5433\", \"couffin\", [CreateNavigationProperties = false]),",
+                "    Lignes = Source{[Schema = \"dwh\", Item = \"fact_weather\"]}[Data],",
+                "    Colonnes = Table.SelectColumns(Lignes, {\"date_key\", \"location_key\", \"temp_max_c\", \"temp_mean_c\", \"precipitation_mm\"}),",
+                "    Types = Table.TransformColumnTypes(Colonnes, {{\"temp_max_c\", type number}, {\"temp_mean_c\", type number}, {\"precipitation_mm\", type number}})",
+                "in",
+                "    Types"
+              ],
+              "type": "m"
+            }
+          }
+        ]
+      },
+      {
+        "name": "Indice INS",
+        "columns": [
+          {
+            "name": "date_key",
+            "dataType": "int64",
+            "isHidden": true,
+            "lineageTag": "f91dd34d-faf8-4b61-a2ac-1161737dc3ff",
+            "sourceColumn": "date_key",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "category_key",
+            "dataType": "int64",
+            "isHidden": true,
+            "lineageTag": "f14af6eb-cb22-412b-8ed6-fe6b4e1aad40",
+            "sourceColumn": "category_key",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Valeur",
+            "dataType": "double",
+            "formatString": "0.0",
+            "isHidden": true,
+            "lineageTag": "1fe9fb59-c5fe-4209-9e41-a1ac49791347",
+            "sourceColumn": "index_value",
+            "summarizeBy": "none"
+          }
+        ],
+        "lineageTag": "bbb99773-6c61-442a-b675-9a28f4721a16",
+        "measures": [
+          {
+            "name": "Indice des prix",
+            "description": "Indice national INS, base 100 en 2015.",
+            "expression": "AVERAGE('Indice INS'[Valeur])",
+            "formatString": "0.0",
+            "lineageTag": "5b775a20-8f38-4bff-a55c-96eac9e91e04"
+          },
+          {
+            "name": "Variation pendant le Ramadan",
+            "description": "Indice pendant le Ramadan par rapport au dernier mois entier avant. Contient l'effet de saison.",
+            "expression": [
+              "VAR annee = SELECTEDVALUE('Date'[Année])",
+              "VAR debut = CALCULATE(MIN('Date'[Date]), REMOVEFILTERS('Date'), 'Date'[Année] = annee, 'Date'[Ramadan] = TRUE())",
+              "VAR moisAvant = EDATE(DATE(YEAR(debut), MONTH(debut), 1), -1)",
+              "VAR reference = CALCULATE([Indice des prix], REMOVEFILTERS('Date'), 'Date'[Date] = moisAvant)",
+              "VAR mois = CALCULATETABLE(VALUES('Date'[Début de mois]), REMOVEFILTERS('Date'), 'Date'[Année] = annee, 'Date'[Ramadan] = TRUE())",
+              "VAR detail = ADDCOLUMNS(mois,",
+              "    \"jours\", VAR d = 'Date'[Début de mois] RETURN CALCULATE(COUNTROWS('Date'), REMOVEFILTERS('Date'), 'Date'[Début de mois] = d, 'Date'[Ramadan] = TRUE()),",
+              "    \"indice\", VAR d = 'Date'[Début de mois] RETURN CALCULATE([Indice des prix], REMOVEFILTERS('Date'), 'Date'[Date] = d))",
+              "VAR pendant = DIVIDE(SUMX(detail, [jours] * [indice]), SUMX(detail, [jours]))",
+              "RETURN IF(NOT ISBLANK(annee) && NOT ISBLANK(reference), 100 * (DIVIDE(pendant, reference) - 1))"
+            ],
+            "formatString": "+0.0 \"%\";-0.0 \"%\";0.0 \"%\"",
+            "lineageTag": "cc84a2b1-466d-4581-a4c8-7a5c154e2f0d"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Indice INS",
+            "mode": "import",
+            "source": {
+              "expression": [
+                "let",
+                "    Source = PostgreSQL.Database(\"localhost:5433\", \"couffin\", [CreateNavigationProperties = false]),",
+                "    Lignes = Source{[Schema = \"dwh\", Item = \"fact_price_index\"]}[Data],",
+                "    Colonnes = Table.SelectColumns(Lignes, {\"date_key\", \"category_key\", \"index_value\"}),",
+                "    Types = Table.TransformColumnTypes(Colonnes, {{\"index_value\", type number}})",
+                "in",
+                "    Types"
+              ],
+              "type": "m"
+            }
+          }
+        ]
+      },
+      {
+        "name": "Effet Ramadan",
+        "columns": [
+          {
+            "name": "Groupe d'aliments",
+            "dataType": "string",
+            "lineageTag": "e08d19b9-596f-4aa7-8345-01acab545aff",
+            "sourceColumn": "Groupe",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Effet",
+            "dataType": "double",
+            "formatString": "0.00",
+            "isHidden": true,
+            "lineageTag": "bc87b52f-0d3f-49c9-9304-67e55cd247e8",
+            "sourceColumn": "Effet",
+            "summarizeBy": "none"
+          }
+        ],
+        "lineageTag": "20e638ea-8f0b-49a3-8da6-93bbdcaed672",
+        "measures": [
+          {
+            "name": "Effet hors saison",
+            "description": "Effet d'un mois entier de Ramadan, saison retirée (régression 2015-2020).",
+            "expression": "SUM('Effet Ramadan'[Effet])",
+            "formatString": "+0.0 \"%\";-0.0 \"%\";0.0 \"%\"",
+            "lineageTag": "1845747f-75a2-488a-b29a-66777a72b344"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Effet Ramadan",
+            "mode": "import",
+            "source": {
+              "expression": [
+                "// Résultats de la régression calculée en Python : national_effect dans dashboard/kpi.py",
+                "let",
+                "    Source = #table(type table [Groupe = text, Effet = number],",
+                "        {{\"Fruits\", 3.377}, {\"Légumes\", 2.748}, {\"Poissons\", 1.408}, {\"Ensemble alimentation\", 0.985}, {\"Viandes\", -0.22}})",
+                "in",
+                "    Source"
+              ],
+              "type": "m"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

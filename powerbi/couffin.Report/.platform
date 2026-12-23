@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "couffin"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "8c90fc26-78a8-4189-a3bb-7311507d5e49"
+  }
+}
