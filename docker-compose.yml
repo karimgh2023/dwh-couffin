@@ -1,0 +1,19 @@
+# PostgreSQL data warehouse. Start with: docker compose up -d
+services:
+  dwh:
+    image: postgres:16
+    container_name: dwh-couffin
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-couffin}
+      POSTGRES_USER: ${POSTGRES_USER:-dwh}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?create a .env file from .env.example}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5433}:5432"   # reachable from this PC only
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # Scripts in sql/ run in name order, only when the database is first created
+      - ./sql:/docker-entrypoint-initdb.d:ro
+
+volumes:
+  pgdata:
