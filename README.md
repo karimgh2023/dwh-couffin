@@ -1,0 +1,133 @@
+# From farm to couffin: a food price data warehouse for Tunisia
+
+What really drives food prices in Tunisia, and how much of the price does the retailer keep?
+
+This project loads prices from the Sidi Bouzid market, the religious calendar and daily weather into a PostgreSQL data warehouse, then answers these questions with Matplotlib dashboards. A *couffin* is the traditional Tunisian shopping basket.
+
+![Overview dashboard](docs/overview.png)
+
+## Key findings
+
+- **A typical basket cost 24% more in 2022 than in 2020**, comparing May to October in both years.
+- **Retailers keep about 44% of the price of onions**, against 30 to 33% for the other vegetables and fruit. This is a gross margin: it includes transport, losses and other costs.
+- **More supply goes with lower wholesale prices** for all 8 products measured, but the link is moderate (rank correlation from -0.13 to -0.40).
+- **There is no general price rise during Ramadan.** Only 3 of 15 products went up in all three years measured.
+- **There is no general rise after heatwaves**, although 6 to 8 episodes per product is weak evidence.
+
+<details>
+<summary>More dashboards</summary>
+
+![Margins and volatility](docs/margins.png)
+![Price drivers](docs/drivers.png)
+
+</details>
+
+## How it works
+
+```mermaid
+flowchart LR
+    A[CSV: market prices] --> E
+    B[TXT: religious calendar] --> E
+    C[(PostgreSQL: product reference)] --> E
+    D[API: Open-Meteo weather] --> E
+    E[Extract] --> F[Transform<br/>pandas] --> G[Load<br/>pygramETL] --> H[(Data warehouse<br/>PostgreSQL)] --> I[Dashboards<br/>Matplotlib]
+```
+
+- **Cleaning:** 9,931 raw rows become 8,628. Zeros meaning "not sold" are treated as missing, digit typos are detected against each product's usual price, and every correction is logged in `output/corrections.csv`.
+- **Loading:** incremental by default, so running it again never creates duplicates. `--full` reloads all the facts.
+- **Automation:** one script runs the whole pipeline, and another schedules it daily on Windows.
+
+## Data model
+
+A constellation schema: two fact tables share the date and location dimensions. Prices depend on the product but weather does not, so a single fact table would repeat the weather for every product.
+
+```mermaid
+erDiagram
+    dim_date ||--o{ fact_prices : ""
+    dim_product ||--o{ fact_prices : ""
+    dim_location ||--o{ fact_prices : ""
+    dim_date ||--o{ fact_weather : ""
+    dim_location ||--o{ fact_weather : ""
+    fact_prices {
+        int date_key PK
+        int product_key PK
+        int location_key PK
+        numeric quantity_tonnes
+        numeric wholesale_min_max_avg
+        numeric retail_min_max_avg
+    }
+    fact_weather {
+        int date_key PK
+        int location_key PK
+        numeric temp_min_max_mean
+        numeric precipitation_mm
+        numeric wind_max_kmh
+    }
+```
+
+## Run it
+
+You need [Docker Desktop](https://www.docker.com/products/docker-desktop/), Python 3.14 and Git. These commands are for the Windows Command Prompt. Run them one at a time.
+
+1. Get the project, then create your settings file and choose a password in it:
+
+   ```bat
+   git clone https://github.com/karimgh2023/dwh-couffin.git
+   cd dwh-couffin
+   copy .env.example .env
+   notepad .env
+   ```
+
+2. Start the database. The tables are created the first time:
+
+   ```bat
+   docker compose up -d --wait
+   ```
+
+3. Install the Python libraries:
+
+   ```bat
+   py -3.14 -m venv "%USERPROFILE%\venvs\dwh"
+   "%USERPROFILE%\venvs\dwh\Scripts\python" -m pip install -r requirements.txt
+   ```
+
+4. Load the warehouse and draw the dashboards, which are saved in `output/`:
+
+   ```bat
+   scripts\run_pipeline.bat
+   ```
+
+To run the pipeline every day at 20:00, run `scripts\schedule_daily.bat`. Docker Desktop must be running at that time.
+
+| Command | What it does |
+|---|---|
+| `python -m etl.run` | Adds only the new rows |
+| `python -m etl.run --full` | Empties the fact tables and reloads them |
+| `python -m dashboard.run` | Redraws the dashboards |
+
+Use the Python from the virtual environment for these commands.
+
+## Project structure
+
+```
+data/raw/     source files (CSV, TXT)
+sql/          warehouse schema and product reference
+etl/          extract, transform, load
+dashboard/    KPI calculations and charts
+scripts/      pipeline and daily schedule (Windows)
+docs/         dashboard images shown above
+```
+
+## Limits of the data
+
+- One market only, Sidi Bouzid. The results do not describe the whole country.
+- No data from July 2018 to April 2020.
+- Fish and meat have retail prices only, so margins cover 8 vegetables and fruits.
+- The basket quantities are an assumption. Change them in `dashboard/kpi.py`.
+
+## Data sources
+
+- Prices: [AgriData, Tunisian Ministry of Agriculture](https://catalog.agridata.tn/dataset/suivi-des-prix) (CRDA Sidi Bouzid)
+- Weather: [Open-Meteo](https://open-meteo.com/), CC BY 4.0. Downloaded on the first run.
+
+University project for the Data Warehouse course, Université de Sousse.
