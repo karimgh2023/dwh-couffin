@@ -1,0 +1,18 @@
+# Ramadan and Aid dates in Tunisia, as announced by the Mufti of the Republic
+# Aid al-Fitr = 3 days, Aid al-Adha = 2 days (public holidays)
+event;start;end
+Ramadan;2018-05-17;2018-06-14
+Aid al-Fitr;2018-06-15;2018-06-17
+Aid al-Adha;2018-08-21;2018-08-22
+Ramadan;2019-05-06;2019-06-04
+Aid al-Fitr;2019-06-05;2019-06-07
+Aid al-Adha;2019-08-11;2019-08-12
+Ramadan;2020-04-24;2020-05-23
+Aid al-Fitr;2020-05-24;2020-05-26
+Aid al-Adha;2020-07-31;2020-08-01
+Ramadan;2021-04-13;2021-05-12
+Aid al-Fitr;2021-05-13;2021-05-15
+Aid al-Adha;2021-07-20;2021-07-21
+Ramadan;2022-04-02;2022-05-01
+Aid al-Fitr;2022-05-02;2022-05-04
+Aid al-Adha;2022-07-09;2022-07-10
