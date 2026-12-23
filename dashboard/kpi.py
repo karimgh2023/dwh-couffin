@@ -48,10 +48,21 @@ def load_temperature(connection):
     return df.assign(full_date=pd.to_datetime(df["full_date"])).set_index("full_date")["temp_max"]
 
 
-def basket_cost(prices):
+def load_monthly(connection):
+    """Monthly prices, already aggregated in the materialized view."""
+    df = read(connection, """
+        SELECT make_date(m.year, m.month, 1) AS month_start,
+               p.product_name AS product, m.retail_avg::float AS retail
+        FROM dwh.mv_monthly_prices m
+        JOIN dwh.dim_product p USING (product_key)""")
+    df["period"] = pd.to_datetime(df["month_start"]).dt.to_period("M")
+    return df
+
+
+def basket_cost(monthly):
     """Monthly cost of each basket product; only months where all are priced."""
-    kept = prices[prices["product"].isin(BASKET)]
-    monthly = kept.groupby(["period", "product"])["retail"].mean().unstack()
+    kept = monthly[monthly["product"].isin(BASKET)]
+    monthly = kept.pivot(index="period", columns="product", values="retail")
     return (monthly * pd.Series(BASKET)).dropna()[list(BASKET)]
 
 

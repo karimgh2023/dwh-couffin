@@ -35,6 +35,7 @@ flowchart LR
 
 - **Cleaning:** 9,931 raw rows become 8,628. Zeros meaning "not sold" are treated as missing, digit typos are detected against each product's usual price, and every correction is logged in `output/corrections.csv`.
 - **Loading:** incremental by default, so running it again never creates duplicates. `--full` reloads all the facts.
+- **Outliers:** each price is compared with the median of its neighbours in time. A single IQR range per product would reject 603 rows instead of 33, mostly real price changes, and still miss 2 typos (`python -m etl.compare_outliers`).
 - **Automation:** one script runs the whole pipeline, and another schedules it daily on Windows.
 
 ## Data model
@@ -63,6 +64,14 @@ erDiagram
         numeric precipitation_mm
         numeric wind_max_kmh
     }
+```
+
+A materialized view, `mv_monthly_prices`, stores the monthly aggregation used by the dashboards and is refreshed after each load.
+
+The file [`sql/olap/olap_queries.sql`](sql/olap/olap_queries.sql) shows roll-up, drill-down, slice, dice, cube and drill-across on this model:
+
+```bat
+docker compose exec dwh psql -U dwh -d couffin -f /docker-entrypoint-initdb.d/olap/olap_queries.sql
 ```
 
 ## Run it
@@ -111,7 +120,7 @@ Use the Python from the virtual environment for these commands.
 
 ```
 data/raw/     source files (CSV, TXT)
-sql/          warehouse schema and product reference
+sql/          schema, product reference, materialized view, OLAP queries
 etl/          extract, transform, load
 dashboard/    KPI calculations and charts
 scripts/      pipeline and daily schedule (Windows)

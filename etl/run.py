@@ -50,6 +50,7 @@ def main():
         added = load.load_facts(connection, "fact_prices",
                                 ["date_key", "product_key", "location_key"],
                                 load.PRICE_MEASURES, prices)
+        load.refresh_monthly_view(connection)
         connection.commit()
         print(f"Load       {added} new rows in fact_prices")
 

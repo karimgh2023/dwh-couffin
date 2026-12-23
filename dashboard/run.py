@@ -10,6 +10,7 @@ def main():
     connection = psycopg2.connect(**DB)
     try:
         prices = kpi.load_prices(connection)
+        monthly = kpi.load_monthly(connection)
         ramadan = kpi.load_ramadan(connection)
         temperature = kpi.load_temperature(connection)
     finally:
@@ -18,7 +19,7 @@ def main():
         raise SystemExit("The warehouse is empty. Run the ETL first: python -m etl.run")
 
     OUTPUT.mkdir(exist_ok=True)
-    cost = kpi.basket_cost(prices)
+    cost = kpi.basket_cost(monthly)
     margins = kpi.margins(prices)
     charts.overview(OUTPUT / "1_vue_ensemble.png", cost, kpi.same_months_change(prices),
                     kpi.basket_change(cost),

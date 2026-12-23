@@ -2,6 +2,8 @@
 import pandas as pd
 from pygrametl.tables import CachedDimension, FactTable
 
+from .config import ROOT
+
 PRICE_MEASURES = ["quantity_tonnes", "wholesale_min", "wholesale_max",
                   "retail_min", "retail_max"]
 WEATHER_MEASURES = ["temp_min_c", "temp_max_c", "temp_mean_c",
@@ -52,3 +54,10 @@ def load_facts(connection, table, keys, measures, df):
             fact.insert(row)
             inserted += 1
     return inserted
+
+
+def refresh_monthly_view(connection):
+    """Create the materialized view if needed, then recalculate it."""
+    script = (ROOT / "sql" / "03_materialized_view.sql").read_text(encoding="utf-8")
+    connection.execute(script)
+    connection.execute("REFRESH MATERIALIZED VIEW dwh.mv_monthly_prices")

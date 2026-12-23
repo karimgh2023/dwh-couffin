@@ -14,6 +14,18 @@ def date_key(dates):
     return dates.dt.strftime("%Y%m%d").astype(int)
 
 
+def is_typo(price, product):
+    """True where a price is far from its product's median around that day.
+
+    Rows must be sorted by product, then date.
+    """
+    usual = (price.groupby(product)
+             .rolling(WINDOW, center=True, min_periods=5).median()
+             .reset_index(level=0, drop=True))
+    ratio = price / usual
+    return (ratio >= TYPO_FACTOR) | (ratio <= 1 / TYPO_FACTOR)
+
+
 def clean_prices(raw, products):
     """Return (clean rows, log of every correction)."""
     df = raw.copy()
@@ -43,11 +55,7 @@ def clean_prices(raw, products):
     for low, high in PAIRS:
         typo = pd.Series(False, index=df.index)
         for col in (low, high):
-            usual = (df.groupby("type")[col]
-                     .rolling(WINDOW, center=True, min_periods=5).median()
-                     .reset_index(level=0, drop=True))
-            ratio = df[col] / usual
-            typo |= (ratio >= TYPO_FACTOR) | (ratio <= 1 / TYPO_FACTOR)
+            typo |= is_typo(df[col], df["type"])
         record(typo, "typing error", "price pair emptied", [low, high])
         df.loc[typo, [low, high]] = float("nan")
 
