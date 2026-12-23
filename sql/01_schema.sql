@@ -1,5 +1,6 @@
 -- Data warehouse "couffin": food prices in Tunisia.
--- Constellation schema: two fact tables sharing dim_date and dim_location.
+-- Constellation schema: fact tables of different grains sharing dimensions.
+-- The third fact table, the national price index, is in 04_price_index.sql.
 -- Prices are in Tunisian dinars (TND); the sources give millimes (1 TND = 1000).
 
 CREATE SCHEMA IF NOT EXISTS dwh;

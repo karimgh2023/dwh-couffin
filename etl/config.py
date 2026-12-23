@@ -20,6 +20,16 @@ DB = {
 
 PRICE_FILES = ["legumes.csv", "fruits.csv", "poissons.csv", "viandes.csv"]
 
+# INS index: row title in the file -> category in the warehouse
+INDEX_FILE = "ipc_ins_2015_2020.xls"
+INDEX_GROUPS = {
+    "Produits alimentaires": ("all_food", "Ensemble alimentation"),
+    "Viandes": ("meat", "Viandes"),
+    "Poissons": ("fish", "Poissons"),
+    "Fruits": ("fruit", "Fruits"),
+    "Légumes": ("vegetable", "Légumes"),
+}
+
 # The price files only cover Sidi Bouzid
 LOCATION = {
     "city": "Sidi Bouzid",

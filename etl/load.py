@@ -56,8 +56,19 @@ def load_facts(connection, table, keys, measures, df):
     return inserted
 
 
+def run_script(connection, name):
+    """Run a SQL file. Used for objects added after the database was created."""
+    connection.execute((ROOT / "sql" / name).read_text(encoding="utf-8"))
+
+
+def load_categories(index):
+    dim = CachedDimension(name="dim_category", key="category_key", prefill=True,
+                          attributes=["category", "label_fr"], lookupatts=["category"])
+    rows = to_rows(index.drop_duplicates("category"), ["category", "label_fr"])
+    return {row["category"]: dim.ensure(row) for row in rows}
+
+
 def refresh_monthly_view(connection):
     """Create the materialized view if needed, then recalculate it."""
-    script = (ROOT / "sql" / "03_materialized_view.sql").read_text(encoding="utf-8")
-    connection.execute(script)
+    run_script(connection, "03_materialized_view.sql")
     connection.execute("REFRESH MATERIALIZED VIEW dwh.mv_monthly_prices")

@@ -13,6 +13,7 @@ def main():
         monthly = kpi.load_monthly(connection)
         ramadan = kpi.load_ramadan(connection)
         temperature = kpi.load_temperature(connection)
+        index = kpi.load_index(connection)
     finally:
         connection.close()
     if prices.empty or temperature.empty:
@@ -27,7 +28,9 @@ def main():
     charts.margin_page(OUTPUT / "2_marges.png", margins, kpi.volatility(prices))
     charts.drivers_page(OUTPUT / "3_facteurs.png", kpi.supply_effect(prices),
                         kpi.ramadan_effect(prices, ramadan), kpi.heat_effect(prices, temperature))
-    print("3 dashboards saved in the output folder")
+    charts.national_page(OUTPUT / "4_ramadan_national.png", index, ramadan,
+                         kpi.national_change(index, ramadan), kpi.national_effect(index, ramadan))
+    print("4 dashboards saved in the output folder")
 
 
 if __name__ == "__main__":

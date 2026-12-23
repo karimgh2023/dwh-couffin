@@ -107,3 +107,27 @@ def clean_weather(raw):
         "wind_speed_10m_max": "wind_max_kmh"})
     df["date_key"] = date_key(df["time"])
     return df.dropna(subset=["temp_min_c", "temp_max_c"])
+
+
+def clean_price_index(raw, groups):
+    """From the wide INS sheet to one row per food group and month."""
+    header = next(i for i, value in raw[1].items() if value == "POND")
+    months = pd.to_datetime(raw.loc[header].iloc[2:], errors="coerce").dropna()
+    # One month is dated the 2nd in the file, and yearly averages have no date:
+    # keep dated columns only, and bring them back to the first of the month
+    months = months.dt.to_period("M").dt.to_timestamp()
+    titles = raw[0].astype(str).str.strip()
+    rows = []
+    for title, (category, label) in groups.items():
+        values = raw.loc[titles == title, months.index]
+        if len(values) != 1:
+            raise ValueError(f"INS file: expected one row '{title}', found {len(values)}")
+        filled = values.iloc[0].dropna().astype(float)      # later months are empty
+        rows.append(pd.DataFrame({"month": months[filled.index].values, "category": category,
+                                  "label_fr": label, "index_value": filled.values}))
+    df = pd.concat(rows, ignore_index=True)
+    if df.duplicated(["month", "category"]).any():
+        raise ValueError("INS file: the same month appears twice")
+    df["index_value"] = df["index_value"].round(3)
+    df["date_key"] = date_key(df["month"])
+    return df

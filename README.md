@@ -11,7 +11,7 @@ This project loads prices from the Sidi Bouzid market, the religious calendar an
 - **A typical basket cost 24% more in 2022 than in 2020**, comparing May to October in both years.
 - **Retailers keep about 44% of the price of onions**, against 30 to 33% for the other vegetables and fruit. This is a gross margin: it includes transport, losses and other costs.
 - **More supply goes with lower wholesale prices** for all 8 products measured, but the link is moderate (rank correlation from -0.13 to -0.40).
-- **There is no general price rise during Ramadan.** Only 3 of 15 products went up in all three years measured.
+- **Ramadan raises food prices, but only slightly.** Nationally, from 2015 to 2020 and with the season removed: about +1% for food overall, +3% for fruit, and no established effect for meat. The local data alone are too short to separate Ramadan from the season.
 - **There is no general rise after heatwaves**, although 6 to 8 episodes per product is weak evidence.
 
 <details>
@@ -19,6 +19,7 @@ This project loads prices from the Sidi Bouzid market, the religious calendar an
 
 ![Margins and volatility](docs/margins.png)
 ![Price drivers](docs/drivers.png)
+![Ramadan, national index](docs/ramadan_national.png)
 
 </details>
 
@@ -30,6 +31,7 @@ flowchart LR
     B[TXT: religious calendar] --> E
     C[(PostgreSQL: product reference)] --> E
     D[API: Open-Meteo weather] --> E
+    J[Excel: INS price index] --> E
     E[Extract] --> F[Transform<br/>pandas] --> G[Load<br/>pygramETL] --> H[(Data warehouse<br/>PostgreSQL)] --> I[Dashboards<br/>Matplotlib]
 ```
 
@@ -40,7 +42,7 @@ flowchart LR
 
 ## Data model
 
-A constellation schema: two fact tables share the date and location dimensions. Prices depend on the product but weather does not, so a single fact table would repeat the weather for every product.
+A constellation schema: three fact tables, one per grain, share their dimensions. Prices depend on the product but weather does not, so a single fact table would repeat the weather for every product. The national index is monthly and by food group, so it is never mixed with the market prices.
 
 ```mermaid
 erDiagram
@@ -49,6 +51,8 @@ erDiagram
     dim_location ||--o{ fact_prices : ""
     dim_date ||--o{ fact_weather : ""
     dim_location ||--o{ fact_weather : ""
+    dim_date ||--o{ fact_price_index : ""
+    dim_category ||--o{ fact_price_index : ""
     fact_prices {
         int date_key PK
         int product_key PK
@@ -63,6 +67,11 @@ erDiagram
         numeric temp_min_max_mean
         numeric precipitation_mm
         numeric wind_max_kmh
+    }
+    fact_price_index {
+        int date_key PK
+        int category_key PK
+        numeric index_value
     }
 ```
 
@@ -119,7 +128,7 @@ Use the Python from the virtual environment for these commands.
 ## Project structure
 
 ```
-data/raw/     source files (CSV, TXT)
+data/raw/     source files (CSV, TXT, Excel)
 sql/          schema, product reference, materialized view, OLAP queries
 etl/          extract, transform, load
 dashboard/    KPI calculations and charts
@@ -130,13 +139,14 @@ docs/         dashboard images shown above
 ## Limits of the data
 
 - One market only, Sidi Bouzid. The results do not describe the whole country.
-- No data from July 2018 to April 2020.
+- No market data from July 2018 to April 2020. The gap is not filled with estimates: the INS index covers that period, but nationally and by food group.
 - Fish and meat have retail prices only, so margins cover 8 vegetables and fruits.
 - The basket quantities are an assumption. Change them in `dashboard/kpi.py`.
 
 ## Data sources
 
 - Prices: [AgriData, Tunisian Ministry of Agriculture](https://catalog.agridata.tn/dataset/suivi-des-prix) (CRDA Sidi Bouzid)
+- National price index: [INS, IPC June 2020](https://ins.tn/publication/indice-mensuel-des-prix-la-consommation-familiale-ipc-juin-2020), January 2015 to June 2020
 - Weather: [Open-Meteo](https://open-meteo.com/), CC BY 4.0. Downloaded on the first run.
 
 University project for the Data Warehouse course, Université de Sousse.

@@ -1,3 +1,4 @@
 * text=auto
 *.csv -text
 *.bat text eol=crlf
+*.xls binary

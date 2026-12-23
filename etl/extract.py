@@ -1,9 +1,9 @@
-"""Extract: read the four sources without changing their content."""
+"""Extract: read the five sources without changing their content."""
 import pandas as pd
 import requests
 from pygrametl.datasources import SQLSource
 
-from .config import LOCATION, PRICE_FILES, RAW
+from .config import INDEX_FILE, LOCATION, PRICE_FILES, RAW
 
 WEATHER_URL = "https://archive-api.open-meteo.com/v1/archive"
 WEATHER_VARS = [
@@ -17,6 +17,11 @@ def prices():
     frames = [pd.read_csv(RAW / name, encoding="utf-8").assign(source_file=name)
               for name in PRICE_FILES]
     return pd.concat(frames, ignore_index=True)
+
+
+def price_index():
+    """Excel source: INS consumer price index, sheet as published."""
+    return pd.read_excel(RAW / INDEX_FILE, sheet_name="COICOP", header=None)
 
 
 def calendar():

@@ -1,4 +1,4 @@
-"""Dashboards: three pages drawn with Matplotlib."""
+"""Dashboards: four pages drawn with Matplotlib."""
 import math
 
 import matplotlib
@@ -39,11 +39,11 @@ def title(ax, text, subtitle):
                 textcoords="offset points", fontsize=9, color=MUTED, va="bottom", linespacing=1.3)
 
 
-def page(heading, takeaway, height):
+def page(heading, takeaway, height, source=SOURCE):
     fig = plt.figure(figsize=(14, height))
     fig.text(0.04, 1 - 0.35 / height, heading, fontsize=19, fontweight="bold", va="top")
     fig.text(0.04, 1 - 0.78 / height, takeaway, fontsize=11.5, color=MUTED, va="top")
-    fig.text(0.04, 0.2 / height, SOURCE, fontsize=8.5, color=MUTED)
+    fig.text(0.04, 0.2 / height, source, fontsize=8.5, color=MUTED)
     return fig
 
 
@@ -84,7 +84,7 @@ def overview(path, cost, change, basket_pct, margin_mean, weights, ramadan):
     line = total.reindex(pd.period_range(total.index[0], total.index[-1], freq="M"))
     middle = line.index.to_timestamp() + pd.Timedelta(days=14)   # points at mid-month
     ax.plot(middle, line.values, color=BLUE, lw=2, marker="o", ms=4)
-    for period in ramadan.itertuples():
+    for period in ramadan[ramadan["year"] >= line.index[0].year].itertuples():
         ax.axvspan(period.start, period.end, color="#f0f0f0", lw=0)
         ax.text(period.start + (period.end - period.start) / 2, 44.5, "Ramadan",
                 fontsize=8, color=MUTED, ha="center", va="top")
@@ -170,8 +170,8 @@ def margin_page(path, margins, volatility):
 def drivers_page(path, supply, ramadan, heat):
     always_up = int((ramadan > 1).all(axis=1).sum())
     fig = page("Qu'est-ce qui fait bouger les prix ?",
-               "Quand l'offre augmente, le prix de gros tend à baisser, mais le lien reste modéré. "
-               "Ni le Ramadan ni la canicule ne s'accompagnent d'une hausse générale.", 11)
+               "À Sidi Bouzid, les prix de gros baissent un peu quand l'offre augmente. "
+               "Pas de hausse générale au Ramadan ni après une canicule.", 11)
 
     ax = fig.add_axes([0.13, 0.55, 0.33, 0.27])
     hbars(ax, supply, lambda v: fr(v, 2))
@@ -217,10 +217,84 @@ def drivers_page(path, supply, ramadan, heat):
     ax.grid(which="minor", color="white", lw=2)
     ax.tick_params(which="both", length=0)
     ax.spines[:].set_visible(False)
-    ax.set_title("L'effet Ramadan change selon l'année", loc="left", fontsize=12.5,
+    ax.set_title("À Sidi Bouzid, l'effet Ramadan varie", loc="left", fontsize=12.5,
                  fontweight="bold", pad=52)
     ax.text(0, 1.032, "Prix médian pendant le Ramadan par rapport aux 30 jours précédents.\n"
             f"{always_up} produits sur {len(table)} augmentent les trois années.",
             transform=ax.transAxes, fontsize=9, color=MUTED, va="bottom", linespacing=1.3)
+    fig.savefig(path, dpi=150)
+    plt.close(fig)
+
+
+def national_page(path, index, ramadan, change, effect):
+    labels = {"all_food": "Ensemble alimentation", "fruit": "Fruits", "vegetable": "Légumes",
+              "fish": "Poissons", "meat": "Viandes"}
+    food = effect.loc["all_food", "effect"]
+    fig = page("Le Ramadan à l'échelle nationale, 2015-2020",
+               f"Hors effet de saison, l'alimentation augmente d'environ {fr(food)} % pendant le "
+               f"Ramadan, les fruits de {fr(effect.loc['fruit', 'effect'])} %. "
+               "La hausse existe, mais elle reste limitée.", 11,
+               "Source : INS, indice des prix à la consommation (base 100 en 2015). "
+               "2020 : Ramadan pendant le confinement.")
+
+    ax = fig.add_axes([0.065, 0.50, 0.80, 0.32])
+    middle = index.index.to_timestamp() + pd.Timedelta(days=14)
+    top = index.max().max() + 6
+    for period in ramadan[ramadan["year"] <= index.index[-1].year].itertuples():
+        ax.axvspan(period.start, period.end, color="#ececec", lw=0)
+        ax.text(period.start + (period.end - period.start) / 2, top - 0.5, "Ramadan",
+                fontsize=8, color=MUTED, ha="center", va="top")
+    colors = dict(zip(["fruit", "fish", "vegetable", "meat"], SLICES))
+    shift = {"fruit": 0, "fish": 2, "vegetable": 0, "meat": -2}
+    for group, color in colors.items():
+        ax.plot(middle, index[group], color=color, lw=2)
+        ax.annotate(f"{labels[group]} {fr(index[group].iloc[-1])}",
+                    (middle[-1], index[group].iloc[-1] + shift[group]), xytext=(8, 0),
+                    textcoords="offset points", fontsize=9.5, va="center", annotation_clip=False)
+        ax.plot(middle[-1], index[group].iloc[-1], "o", color=color, ms=6)
+    ax.set_xlim(pd.Timestamp("2015-01-01"), pd.Timestamp("2020-07-01"))
+    ax.set_ylim(90, top)
+    ax.yaxis.grid(True, color=GRID, lw=0.8)
+    ax.spines["left"].set_visible(False)
+    title(ax, "Indice des prix par groupe d'aliments", "Base 100 en 2015, moyenne nationale")
+
+    order = effect["effect"].drop("all_food").sort_values().index.tolist() + ["all_food"]
+    names = [labels[g] for g in order]
+    ax = fig.add_axes([0.17, 0.095, 0.30, 0.27])
+    for i, group in enumerate(order):
+        row = effect.loc[group]
+        ax.plot([row["low"], row["high"]], [i, i], color=LIGHT, lw=5, solid_capstyle="round")
+        ax.plot(row["effect"], i, "o", color=BLUE, ms=9, mec="white", mew=1.5)
+        ax.text(row["high"] + 0.35, i, f"{fr(row['effect'], 1, True)} %", va="center", fontsize=9.5)
+    ax.axvline(0, color=INK, lw=1)
+    ax.set_yticks(range(len(order)), names, color=INK)
+    ax.set_xlim(effect["low"].min() - 0.4, effect["high"].max() + 1.6)
+    ax.xaxis.grid(True, color=GRID, lw=0.8)
+    ax.spines[["left", "bottom"]].set_visible(False)
+    ax.xaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{fr(v, 0, True)} %"))
+    title(ax, "Effet du Ramadan, hors saison",
+          "Effet d'un mois entier de Ramadan. Barre claire : intervalle à 95 %.\n"
+          "Si elle touche 0, l'effet n'est pas établi")
+
+    ax = fig.add_axes([0.63, 0.095, 0.33, 0.255])
+    table = change.loc[order]
+    ax.imshow(table.values, cmap=DIVERGING, vmin=-6, vmax=6, aspect="auto", origin="lower")
+    for i in range(table.shape[0]):
+        for j in range(table.shape[1]):
+            ax.text(j, i, fr(table.iat[i, j], 1, True), ha="center", va="center", fontsize=9.5)
+    ax.set_xticks(range(table.shape[1]), table.columns, color=INK)
+    ax.xaxis.tick_top()
+    ax.set_yticks(range(len(order)), names, color=INK)
+    ax.set_xticks([x - 0.5 for x in range(1, table.shape[1])], minor=True)
+    ax.set_yticks([y - 0.5 for y in range(1, table.shape[0])], minor=True)
+    ax.grid(which="minor", color="white", lw=2)
+    ax.tick_params(which="both", length=0)
+    ax.spines[:].set_visible(False)
+    ax.set_title("Année par année, sans correction", loc="left", fontsize=12.5,
+                 fontweight="bold", pad=50)
+    ax.annotate("Indice pendant le Ramadan par rapport au dernier mois entier avant, en %.\n"
+                "Le signe change selon la saison : une seule année ne prouve rien",
+                (0, 1), xytext=(0, 20), xycoords="axes fraction", textcoords="offset points",
+                fontsize=9, color=MUTED, va="bottom", linespacing=1.3)
     fig.savefig(path, dpi=150)
     plt.close(fig)

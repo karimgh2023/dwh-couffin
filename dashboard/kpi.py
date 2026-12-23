@@ -1,4 +1,5 @@
 """KPIs: read the warehouse with SQL, then calculate the indicators with pandas."""
+import numpy as np
 import pandas as pd
 
 # Kilos per week in a typical basket. This is our assumption: change it here.
@@ -148,4 +149,63 @@ def heat_effect(prices, temperature):
         usual = pd.Series([change(series, d) for d in ordinary]).dropna()
         result[product] = {"heat": after_heat.median(), "usual": usual.median(),
                            "spells": len(after_heat)}
+    return pd.DataFrame(result).T
+
+
+def load_index(connection):
+    """National index: one column per food group, one row per month."""
+    df = read(connection, """
+        SELECT d.full_date AS month, c.category, i.index_value::float AS value
+        FROM dwh.fact_price_index i
+        JOIN dwh.dim_date     d USING (date_key)
+        JOIN dwh.dim_category c USING (category_key)
+        ORDER BY d.full_date""")
+    df["month"] = pd.to_datetime(df["month"]).dt.to_period("M")
+    return df.pivot(index="month", columns="category", values="value")
+
+
+def ramadan_days(ramadan, months):
+    """Share of each month that falls in Ramadan, from 0 to 1."""
+    days = pd.DatetimeIndex([])
+    for period in ramadan.itertuples():
+        days = days.append(pd.date_range(period.start, period.end))
+    count = days.to_period("M").value_counts()
+    return pd.Series([count.get(m, 0) / m.days_in_month for m in months], index=months)
+
+
+def national_change(index, ramadan):
+    """Index during Ramadan against the last month entirely before it, in %."""
+    share = ramadan_days(ramadan, index.index)
+    result = {}
+    for year in sorted(set(share[share > 0].index.year)):
+        inside = share[(share > 0) & (share.index.year == year)]
+        weights = inside * inside.index.days_in_month
+        during = index.loc[inside.index].mul(weights, axis=0).sum() / weights.sum()
+        result[year] = 100 * (during / index.loc[inside.index[0] - 1] - 1)
+    return pd.DataFrame(result)
+
+
+def national_effect(index, ramadan):
+    """Effect of a full month of Ramadan on prices, once the season is removed.
+
+    Linear regression of the monthly price change on the calendar month (the
+    season) and on the change in the share of Ramadan days. It is possible
+    because Ramadan moves back about 11 days a year: from 2015 to 2020 it falls
+    in different months. The interval is the usual 95% one.
+    """
+    change = np.log(index).diff().dropna()
+    share = ramadan_days(ramadan, index.index).diff().loc[change.index]
+    season = [(change.index.month == m).astype(float) for m in range(1, 13)]
+    x = np.column_stack([share] + season)
+    inverse = np.linalg.inv(x.T @ x)
+    result = {}
+    for group in change:
+        y = change[group].to_numpy()
+        coefficients = inverse @ x.T @ y
+        residuals = y - x @ coefficients
+        variance = residuals @ residuals / (len(y) - x.shape[1])
+        error = 1.96 * np.sqrt(variance * inverse[0, 0])
+        low, effect, high = coefficients[0] + np.array([-error, 0, error])
+        result[group] = {"effect": 100 * (np.exp(effect) - 1),
+                         "low": 100 * (np.exp(low) - 1), "high": 100 * (np.exp(high) - 1)}
     return pd.DataFrame(result).T
